@@ -1,8 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Background from './components/Background';
+import AppLayout from './components/AppLayout';
 import Landing from './pages/Landing';
-import Placeholder from './pages/Placeholder';
 import Assessment from './pages/Assessment';
+import Dashboard from './pages/Dashboard';
+import Placeholder from './pages/Placeholder';
 
 export default function App() {
   return (
@@ -11,9 +13,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/assessment" element={<Assessment />} />
-        <Route path="/dashboard" element={<Placeholder title="Dashboard" />} />
-        <Route path="/roadmap" element={<Placeholder title="Roadmap" />} />
-        <Route path="/progress" element={<Placeholder title="Progress" />} />
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/roadmap" element={<Placeholder title="Roadmap" />} />
+          <Route path="/progress" element={<Placeholder title="Progress" />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
