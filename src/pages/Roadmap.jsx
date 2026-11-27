@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useSkillGraph } from '../context/useSkillGraph';
+import SkillPanel from '../components/SkillPanel';
 
 const statusLabel = {
   strong: 'Strong',
@@ -20,6 +21,7 @@ export default function Roadmap() {
   const sectionRef = useRef(null);
   const cardRefs = useRef([]);
   const dotRefs = useRef([]);
+  const [openSkill, setOpenSkill] = useState(null);
 
   useLayoutEffect(() => {
     let frame = null;
@@ -109,6 +111,7 @@ export default function Roadmap() {
           <p>
             {count} stages, {overall}% complete. Keep scrolling to move through the journey.
           </p>
+          {openSkill && <SkillPanel skillId={openSkill} onClose={() => setOpenSkill(null)} />}
         </div>
       </section>
 
@@ -154,6 +157,12 @@ export default function Roadmap() {
                     <li
                       key={skill.id}
                       className={`road-skill rs-${skill.status} ${skill.isFocus ? 'rs-focus' : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setOpenSkill(skill.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') setOpenSkill(skill.id);
+                      }}
                     >
                       <div className="rs-top">
                         <span className="rs-name">{skill.name}</span>
@@ -165,7 +174,9 @@ export default function Roadmap() {
                         </span>
                         {skill.isFocus && <span className="focus-tag">Next up</span>}
                       </div>
-                      <span className="rs-prereq">{prereqNote(skill)}</span>
+                      <span className="rs-prereq">
+                        {prereqNote(skill)} · {skill.videosDone}/{skill.videosTotal} lectures
+                      </span>
                     </li>
                   ))}
                 </ul>

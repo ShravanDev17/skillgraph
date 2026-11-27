@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import ProgressRing from '../components/ProgressRing';
+import SkillPanel from '../components/SkillPanel';
 import { useSkillGraph } from '../context/useSkillGraph';
 
 const statusLabel = {
@@ -22,6 +24,7 @@ function focusReason(focus) {
 
 export default function Dashboard() {
   const { career, analysis } = useSkillGraph();
+  const [panelOpen, setPanelOpen] = useState(false);
   const { overall, counts, focus, gaps, goals, skills, stages, allComplete } = analysis;
 
   const stageName = Object.fromEntries(stages.map((stage) => [stage.id, stage.name]));
@@ -45,6 +48,7 @@ export default function Dashboard() {
             {counts.strong} of {skills.length} skills mastered. Everything here is calculated
             from your assessment.
           </p>
+        {panelOpen && focus && <SkillPanel skillId={focus.id} onClose={() => setPanelOpen(false)} />}
         </div>
         <ProgressRing value={overall} />
       </section>
@@ -75,6 +79,9 @@ export default function Dashboard() {
               <h2>{focus.name}</h2>
               <span className="focus-stage">{stageName[focus.stageId]}</span>
               <p>{focusReason(focus)}</p>
+              <button className="btn btn-primary focus-btn" onClick={() => setPanelOpen(true)}>
+                Open lectures and resources
+              </button>
             </>
           )}
         </div>

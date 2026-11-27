@@ -1,3 +1,5 @@
+import { getResources } from '../data/resources';
+
 export const LEVELS = ['none', 'learning', 'strong'];
 export const LEVEL_PROGRESS = { none: 0, learning: 50, strong: 100 };
 
@@ -11,53 +13,67 @@ function stageStatus(progress) {
   return 'In progress';
 }
 
+function effectiveLevel(progress) {
+  if (progress >= 100) return 'strong';
+  if (progress > 0) return 'learning';
+  return 'none';
+}
 
-export function analyzeCareer(career, answers = {}) {
-  const levelOf = (id) => answers[id] ?? 'none';
-  const skills = [];
+export function analyzeCareer(career, answers = {}, watched = {}) {
+  const base = [];
   let order = 0;
 
   career.stages.forEach((stage, stageIndex) => {
     stage.skills.forEach((skill) => {
-      const level = levelOf(skill.id);
-      const missingPrereqs = skill.prereqs.filter((p) => levelOf(p) === 'none');
-      const locked = missingPrereqs.length > 0;
-      const ready = skill.prereqs.every((p) => levelOf(p) === 'strong');
+      const level = answers[skill.id] ?? 'none';
+      const total = getResources(skill).videos.length;
+      const done = (watched[skill.id] ?? []).filter((i) => i < total).length;
+      const start = LEVEL_PROGRESS[level];
+      const progress = Math.round(start + ((100 - start) * done) / total);
 
-      let status = 'gap';
-      if (locked) status = 'locked';
-      else if (level === 'strong') status = 'strong';
-      else if (level === 'learning') status = 'learning';
-
-      skills.push({
+      base.push({
         ...skill,
         stageId: stage.id,
         stageIndex,
         order: order++,
         level,
-        progress: LEVEL_PROGRESS[level],
-        status,
-        locked,
-        ready,
-        missingPrereqs,
+        effective: effectiveLevel(progress),
+        progress,
+        videosDone: done,
+        videosTotal: total,
       });
     });
   });
 
-  const byId = Object.fromEntries(skills.map((s) => [s.id, s]));
-  skills.forEach((s) => {
-    s.missingPrereqs = s.missingPrereqs.map((id) => byId[id].name);
-  });
+  const byId = Object.fromEntries(base.map((s) => [s.id, s]));
 
+  const skills = base.map((skill) => {
+    const missing = skill.prereqs.filter((p) => byId[p].effective === 'none');
+    const locked = missing.length > 0;
+    const ready = skill.prereqs.every((p) => byId[p].effective === 'strong');
+
+    let status = 'gap';
+    if (locked) status = 'locked';
+    else if (skill.effective === 'strong') status = 'strong';
+    else if (skill.effective === 'learning') status = 'learning';
+
+    return {
+      ...skill,
+      locked,
+      ready,
+      status,
+      missingPrereqs: missing.map((id) => byId[id].name),
+    };
+  });
 
   const focus =
     skills
-      .filter((s) => s.level !== 'strong' && !s.locked)
+      .filter((s) => s.effective !== 'strong' && !s.locked)
       .sort(
         (a, b) =>
-          Number(!a.ready) - Number(!b.ready) ||     
-          a.stageIndex - b.stageIndex ||          
-          (a.level === 'none' ? 0 : 1) - (b.level === 'none' ? 0 : 1) || 
+          Number(!a.ready) - Number(!b.ready) ||
+          a.stageIndex - b.stageIndex ||
+          (a.effective === 'none' ? 0 : 1) - (b.effective === 'none' ? 0 : 1) ||
           a.order - b.order
       )[0] ?? null;
 
@@ -96,6 +112,6 @@ export function analyzeCareer(career, answers = {}) {
       locked: count('locked'),
     },
     gaps: skills.filter((s) => s.status === 'gap'),
-    allComplete: skills.every((s) => s.level === 'strong'),
+    allComplete: skills.every((s) => s.effective === 'strong'),
   };
 }
