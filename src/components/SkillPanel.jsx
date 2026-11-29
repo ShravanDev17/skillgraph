@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useSkillGraph } from '../context/useSkillGraph';
 import { LEVEL_PROGRESS } from '../engine/skillEngine';
 import { getResources } from '../data/resources';
@@ -29,7 +30,7 @@ export default function SkillPanel({ skillId, onClose }) {
   const start = LEVEL_PROGRESS[skill.level];
   const step = Math.round((100 - start) / resources.videos.length);
 
-  return (
+  return createPortal(
     <div className="panel-backdrop" onClick={onClose}>
       <aside className="panel" onClick={(event) => event.stopPropagation()}>
         <button className="panel-close" onClick={onClose} aria-label="Close">
@@ -98,6 +99,7 @@ export default function SkillPanel({ skillId, onClose }) {
           ))}
         </ul>
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }
