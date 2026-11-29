@@ -5,7 +5,24 @@ const search = (query) => `https://www.google.com/search?q=${encodeURIComponent(
 
 const site = (title, url) => ({ title, url });
 
-const videoOverrides = {};
+const videoOverrides = {
+  Python: [
+    { title: 'Python for Data Science (17 hrs)', url: 'https://www.youtube.com/watch?v=CMEWVn1uZpQ' },
+  ],
+  SQL: [
+    { title: 'SQL Tutorial: Full Database Course (4 hrs)', url: 'https://www.youtube.com/watch?v=HXV3zeQKqGY' },
+    { title: 'MySQL Database: Full Course (2 hrs)', url: 'https://www.youtube.com/watch?v=ER8oKX5myE0' },
+  ],
+  'Advanced SQL': [
+    { title: 'SQL for Analytics, incl. window functions (11 hrs)', url: 'https://www.youtube.com/watch?v=mXW7JHJM34k' },
+  ],
+  Pandas: [
+    { title: 'Pandas and Python for Data Analysis (5 hrs)', url: 'https://www.youtube.com/watch?v=gtjxAH8uaP0' },
+  ],
+  'Data Cleaning': [
+    { title: 'Pandas course: data cleaning projects (5 hrs)', url: 'https://www.youtube.com/watch?v=gtjxAH8uaP0' },
+  ],
+};
 
 const queries = {
   Statistics: 'statistics for data analysis',
@@ -225,11 +242,14 @@ const websites = {
 export function getResources(skill) {
   const topic = queries[skill.name] ?? skill.name;
 
-  const videos = videoOverrides[skill.name] ?? [
+  const generated = [
     { title: 'Beginner tutorial', url: youtube(`${topic} tutorial for beginners`) },
     { title: 'Full course', url: youtube(`${topic} full course`) },
     { title: 'Hands-on project', url: youtube(`${topic} project walkthrough`) },
   ];
+
+  const picked = videoOverrides[skill.name] ?? [];
+  const videos = [...picked, ...generated].slice(0, Math.max(3, picked.length));
 
   const links = websites[skill.name] ?? [site('Beginner guides', search(`${skill.name} beginner guide`))];
 
