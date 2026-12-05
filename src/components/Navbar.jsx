@@ -20,6 +20,7 @@ export default function Navbar() {
       <nav className="nav-links glass">
         <NavLink to="/dashboard">Dashboard</NavLink>
         <NavLink to="/roadmap">Roadmap</NavLink>
+        <NavLink to="/constellation">Constellation</NavLink>
         <NavLink to="/progress">Progress</NavLink>
       </nav>
 

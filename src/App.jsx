@@ -6,6 +6,7 @@ import Assessment from './pages/Assessment';
 import Dashboard from './pages/Dashboard';
 import Roadmap from './pages/Roadmap';
 import Progress from './pages/Progress';
+import Constellation from './pages/Constellation';
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/roadmap" element={<Roadmap />} />
+          <Route path="/constellation" element={<Constellation />} />
           <Route path="/progress" element={<Progress />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

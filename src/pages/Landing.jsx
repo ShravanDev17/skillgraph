@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
+import Brand from '../components/Brand';
 import { careers } from '../data/careers';
-import { useSkillGraph } from '../context/useSkillGraph';
+import { useSkillGraph } from '../context/useSkillGraph'; 
 
 const initials = {
   'data-analyst': 'DA',
@@ -24,11 +25,11 @@ export default function Landing() {
   return (
     <div className="page">
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-dot" />
-          SkillGraph
+        <Brand />
+        <div className="topbar-links">
+          <a href="#careers" className="topbar-link">Careers</a>
+          <a href="/lily.html" className="topbar-link">About</a>
         </div>
-        <a href="#careers" className="topbar-link">Careers</a>
       </header>
 
       <section className="hero">

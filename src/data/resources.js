@@ -6,6 +6,10 @@ const search = (query) => `https://www.google.com/search?q=${encodeURIComponent(
 const site = (title, url) => ({ title, url });
 
 const videoOverrides = {
+  Excel: [
+    { title: 'Microsoft Excel Full Course (2.5 hrs)', url: 'https://www.youtube.com/watch?v=Vl0H-qTclOg' },
+    { title: 'Top Excel Formulas and Functions (75 min)', url: 'https://www.youtube.com/watch?v=O3m9m6Ie4gY' },
+  ],
   Python: [
     { title: 'Python for Data Science (17 hrs)', url: 'https://www.youtube.com/watch?v=CMEWVn1uZpQ' },
   ],
@@ -15,6 +19,12 @@ const videoOverrides = {
   ],
   'Advanced SQL': [
     { title: 'SQL for Analytics, incl. window functions (11 hrs)', url: 'https://www.youtube.com/watch?v=mXW7JHJM34k' },
+  ],
+  Statistics: [
+    { title: 'StatQuest: Statistics Fundamentals (search)', url: 'https://www.youtube.com/results?search_query=StatQuest+Statistics+Fundamentals' },
+  ],
+  'Hypothesis Testing': [
+    { title: 'StatQuest: Hypothesis Testing and p-values (search)', url: 'https://www.youtube.com/results?search_query=StatQuest+hypothesis+testing+null+hypothesis+p-values' },
   ],
   Pandas: [
     { title: 'Pandas and Python for Data Analysis (5 hrs)', url: 'https://www.youtube.com/watch?v=gtjxAH8uaP0' },
