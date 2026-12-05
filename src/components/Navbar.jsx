@@ -1,7 +1,10 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import Brand from './Brand';
 import { useSkillGraph } from '../context/useSkillGraph';
 
-export default function Navbar() {
+const shortcut = /Mac|iPhone|iPad/i.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
+
+export default function Navbar({ onSearch }) {
   const navigate = useNavigate();
   const { career, retakeAssessment } = useSkillGraph();
 
@@ -12,10 +15,7 @@ export default function Navbar() {
 
   return (
     <header className="topbar nav">
-      <Link to="/" className="brand">
-        <span className="brand-dot" />
-        SkillGraph
-      </Link>
+      <Brand />
 
       <nav className="nav-links glass">
         <NavLink to="/dashboard">Dashboard</NavLink>
@@ -25,6 +25,10 @@ export default function Navbar() {
       </nav>
 
       <div className="nav-right">
+        <button className="search-btn" onClick={onSearch} aria-label="Search skills and pages">
+          <span>Search</span>
+          <kbd>{shortcut}</kbd>
+        </button>
         <span className="nav-career">{career.name}</span>
         <button className="subtle-link" onClick={retake}>
           Retake assessment

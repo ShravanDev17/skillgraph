@@ -14,7 +14,7 @@ const slug = (text) => text.toLowerCase().replace(/\s+/g, '-');
 const SCROLL_PER_CARD = 85;
 
 export default function Roadmap() {
-  const { career, analysis } = useSkillGraph();
+  const { career, analysis, celebration } = useSkillGraph();
   const { stages, overall } = analysis;
   const count = stages.length;
 
@@ -128,7 +128,7 @@ export default function Roadmap() {
                 ref={(el) => {
                   cardRefs.current[index] = el;
                 }}
-                className={`stack-card ${stage.isCurrent ? 'is-current' : ''}`}
+                className={`stack-card ${stage.isCurrent ? 'is-current' : ''} ${celebration.stages.includes(stage.id) ? 'stage-done' : ''}`}
                 style={{ zIndex: count - index }}
               >
                 <div className="stack-info">
@@ -156,7 +156,7 @@ export default function Roadmap() {
                   {stage.skills.map((skill) => (
                     <li
                       key={skill.id}
-                      className={`road-skill rs-${skill.status} ${skill.isFocus ? 'rs-focus' : ''}`}
+                      className={`road-skill rs-${skill.status} ${skill.isFocus ? 'rs-focus' : ''} ${celebration.unlocked.includes(skill.id) ? 'rs-unlocked' : ''} ${celebration.mastered.includes(skill.id) ? 'rs-mastered' : ''}`}
                       role="button"
                       tabIndex={0}
                       onClick={() => setOpenSkill(skill.id)}

@@ -115,3 +115,20 @@ export function analyzeCareer(career, answers = {}, watched = {}) {
     allComplete: skills.every((s) => s.effective === 'strong'),
   };
 }
+
+export function diffAnalysis(before, after) {
+  const beforeSkills = Object.fromEntries(before.skills.map((s) => [s.id, s]));
+  const beforeStages = Object.fromEntries(before.stages.map((s) => [s.id, s]));
+
+  return {
+    unlocked: after.skills
+      .filter((s) => beforeSkills[s.id].status === 'locked' && s.status !== 'locked')
+      .map((s) => s.id),
+    mastered: after.skills
+      .filter((s) => beforeSkills[s.id].status !== 'strong' && s.status === 'strong')
+      .map((s) => s.id),
+    stages: after.stages
+      .filter((s) => s.progress === 100 && beforeStages[s.id].progress < 100)
+      .map((s) => s.id),
+  };
+}

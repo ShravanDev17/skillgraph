@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SkillContext } from './SkillContext';
 import { getCareer } from '../data/careers';
-import { analyzeCareer } from '../engine/skillEngine';
+import { analyzeCareer, diffAnalysis } from '../engine/skillEngine';
 
 const STORAGE_KEY = 'skillgraph:v1';
+const CELEBRATION_MS = 6000;
 const emptyState = { careerId: null, answers: {}, completed: {}, videos: {} };
+const emptyCelebration = { unlocked: [], mastered: [], stages: [], key: 0 };
 
 function loadState() {
   try {
@@ -17,10 +19,14 @@ function loadState() {
 
 export function SkillProvider({ children }) {
   const [state, setState] = useState(loadState);
+  const [celebration, setCelebration] = useState(emptyCelebration);
+  const timer = useRef(null);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const career = getCareer(state.careerId);
   const careerAnswers = state.answers[state.careerId];
@@ -38,6 +44,7 @@ export function SkillProvider({ children }) {
     videos: careerVideos ?? {},
     assessmentComplete: Boolean(state.completed[state.careerId]),
     analysis,
+    celebration,
 
     selectCareer: (id) => setState((s) => ({ ...s, careerId: id })),
 
@@ -50,7 +57,16 @@ export function SkillProvider({ children }) {
         },
       })),
 
-    toggleVideo: (skillId, index) =>
+    toggleVideo: (skillId, index) => {
+      const currentMap = state.videos[state.careerId] ?? {};
+      const currentList = currentMap[skillId] ?? [];
+      const nextList = currentList.includes(index)
+        ? currentList.filter((i) => i !== index)
+        : [...currentList, index];
+
+      const after = analyzeCareer(career, careerAnswers, { ...currentMap, [skillId]: nextList });
+      const changes = diffAnalysis(analysis, after);
+
       setState((s) => {
         const careerMap = s.videos[s.careerId] ?? {};
         const current = careerMap[skillId] ?? [];
@@ -61,7 +77,14 @@ export function SkillProvider({ children }) {
           ...s,
           videos: { ...s.videos, [s.careerId]: { ...careerMap, [skillId]: next } },
         };
-      }),
+      });
+
+      if (changes.unlocked.length || changes.mastered.length || changes.stages.length) {
+        clearTimeout(timer.current);
+        setCelebration({ ...changes, key: Date.now() });
+        timer.current = setTimeout(() => setCelebration(emptyCelebration), CELEBRATION_MS);
+      }
+    },
 
     finishAssessment: () =>
       setState((s) => ({ ...s, completed: { ...s.completed, [s.careerId]: true } })),

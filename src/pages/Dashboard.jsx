@@ -23,7 +23,7 @@ function focusReason(focus) {
 }
 
 export default function Dashboard() {
-  const { career, analysis } = useSkillGraph();
+  const { career, analysis, celebration } = useSkillGraph();
   const [panelOpen, setPanelOpen] = useState(false);
   const { overall, counts, focus, gaps, goals, skills, stages, allComplete } = analysis;
 
@@ -132,7 +132,7 @@ export default function Dashboard() {
           {skills.map((skill) => (
             <div
               key={skill.id}
-              className={`skill-card glass status-${skill.status} ${skill.isFocus ? 'is-focus' : ''}`}
+              className={`skill-card glass status-${skill.status} ${skill.isFocus ? 'is-focus' : ''} ${celebration.unlocked.includes(skill.id) ? 'is-unlocked' : ''} ${celebration.mastered.includes(skill.id) ? 'is-mastered' : ''}`}
             >
               <div className="skill-card-top">
                 <span className={`badge badge-${skill.status}`}>{statusLabel[skill.status]}</span>

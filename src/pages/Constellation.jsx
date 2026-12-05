@@ -50,7 +50,7 @@ function seeded(seed) {
 }
 
 export default function Constellation() {
-  const { career, analysis } = useSkillGraph();
+  const { career, analysis , celebration } = useSkillGraph();
   const { skills, stages, focus, overall } = analysis;
   const [hoverId, setHoverId] = useState(null);
   const [openSkill, setOpenSkill] = useState(null);
@@ -193,7 +193,7 @@ export default function Constellation() {
               <path
                 key={`${e.from}-${e.to}`}
                 d={edgePath(layout[e.from], layout[e.to])}
-                className={`edge edge-${e.state} ${active ? 'edge-active' : ''} ${faded ? 'edge-faded' : ''}`}
+                className={`edge edge-${e.state} ${active ? 'edge-active' : ''} ${faded ? 'edge-faded' : ''} ${celebration.unlocked.includes(e.to) ? 'edge-unlocking' : ''}`}
               />
             );
           })}
@@ -206,7 +206,7 @@ export default function Constellation() {
               <g
                 key={skill.id}
                 transform={`translate(${x} ${y})`}
-                className={`star star-${skill.status} ${skill.isFocus ? 'star-focus' : ''} ${faded ? 'star-faded' : ''}`}
+                className={`star star-${skill.status} ${skill.isFocus ? 'star-focus' : ''} ${faded ? 'star-faded' : ''} ${celebration.unlocked.includes(skill.id) ? 'star-unlocked' : ''} ${celebration.mastered.includes(skill.id) ? 'star-mastered' : ''}`}
                 style={{ '--d': `${(i * 0.43) % 4}s` }}
                 role="button"
                 tabIndex={0}
@@ -224,6 +224,9 @@ export default function Constellation() {
               >
                 <circle r="40" fill="transparent" />
                 <circle className="star-halo" r="36" />
+                {(celebration.unlocked.includes(skill.id) || celebration.mastered.includes(skill.id)) && (
+                  <circle className="star-burst" r={RING} />
+                )}
                 <circle className="star-track" r={RING} />
                 <circle
                   className="star-arc"
