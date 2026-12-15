@@ -15,11 +15,11 @@ const skillCount = (career) =>
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { selectCareer } = useSkillGraph();
+  const { selectCareer, completed } = useSkillGraph();
 
   const choose = (id) => {
     selectCareer(id);
-    navigate('/assessment');
+    navigate(completed[id] ? '/dashboard' : '/assessment');
   };
 
   return (

@@ -43,6 +43,7 @@ export function SkillProvider({ children }) {
     answers: careerAnswers ?? {},
     videos: careerVideos ?? {},
     assessmentComplete: Boolean(state.completed[state.careerId]),
+    completed: state.completed,
     analysis,
     celebration,
 
