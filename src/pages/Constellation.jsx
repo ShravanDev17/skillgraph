@@ -134,10 +134,10 @@ export default function Constellation() {
         </h1>
         <p>
           {overall}% complete. Each star is a skill and each line shows what leads to what. Hover
-          to trace connections, click to open lectures.
+          or tap a star to trace its connections.
         </p>
       </section>
-
+      <p className="const-hint">Swipe sideways to explore the whole sky.</p>
       <div className="const-scroll fade-up delay-1">
         <svg
           className="const-svg"
@@ -211,10 +211,20 @@ export default function Constellation() {
                 role="button"
                 tabIndex={0}
                 aria-label={`${skill.name}, ${statusLabel[skill.status]}, ${skill.progress} percent`}
-                onMouseEnter={() => setHoverId(skill.id)}
-                onFocus={() => setHoverId(skill.id)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setHoverId(skill.id);
+                }}
+                onFocus={(event) => {
+                  if (event.target.matches(':focus-visible')) setHoverId(skill.id);
+                }}
                 onBlur={() => setHoverId(null)}
-                onClick={() => setOpenSkill(skill.id)}
+                onClick={(event) => {
+                  if (event.nativeEvent.pointerType === 'touch' && hoverId !== skill.id) {
+                    setHoverId(skill.id);
+                  } else {
+                    setOpenSkill(skill.id);
+                  }
+                }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
